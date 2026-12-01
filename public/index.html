@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialHub</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><span class="logo">◆</span> SocialHub</div>
+  <nav>
+    <a href="#calendar" data-view="calendar">📅 <span>Calendar</span></a>
+    <a href="#queue" data-view="queue">🗂 <span>Queue</span></a>
+    <a href="#analytics" data-view="analytics">📈 <span>Analytics</span></a>
+    <a href="#media" data-view="media">🖼 <span>Media</span></a>
+    <a href="#accounts" data-view="accounts">🔗 <span>Accounts</span></a>
+    <a href="#settings" data-view="settings">⚙️ <span>Settings</span></a>
+  </nav>
+  <button class="btn primary compose-btn" id="composeBtn">+ New post</button>
+  <button class="btn ghost logout" id="logoutBtn">Log out</button>
+</aside>
+
+<main id="main">
+  <!-- Calendar -->
+  <section class="view" id="view-calendar">
+    <header class="view-head">
+      <div class="cal-nav">
+        <button class="btn ghost" id="calPrev">‹</button>
+        <h1 id="calTitle"></h1>
+        <button class="btn ghost" id="calNext">›</button>
+        <button class="btn ghost" id="calToday">Today</button>
+      </div>
+      <div class="legend">
+        <span class="dot scheduled"></span>Scheduled <span class="dot published"></span>Published
+        <span class="dot failed"></span>Failed <span class="dot draft"></span>Draft
+      </div>
+    </header>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <!-- Queue -->
+  <section class="view" id="view-queue">
+    <header class="view-head"><h1>Queue</h1>
+      <div class="tabs" id="queueTabs">
+        <button data-q="upcoming" class="active">Upcoming</button>
+        <button data-q="published">Published</button>
+        <button data-q="failed">Failed</button>
+        <button data-q="drafts">Drafts</button>
+      </div>
+    </header>
+    <div id="queueList" class="list"></div>
+  </section>
+
+  <!-- Analytics -->
+  <section class="view" id="view-analytics">
+    <header class="view-head"><h1>Analytics</h1>
+      <div class="row">
+        <select id="anPlatform">
+          <option value="">All platforms</option>
+          <option value="facebook">Facebook</option>
+          <option value="instagram">Instagram</option>
+          <option value="youtube">YouTube</option>
+        </select>
+        <select id="anDays">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+        <button class="btn ghost" id="anRefresh">↻ Refresh data</button>
+      </div>
+    </header>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Followers</h3><div id="followersChart"></div></div>
+      <div class="card"><h3>Best time to post <small class="muted">avg engagement by day &amp; hour</small></h3><div id="heatmap"></div></div>
+    </div>
+    <div class="card"><h3>Accounts</h3><div id="accountStats"></div></div>
+    <div class="card"><h3>Top posts</h3><div id="topPosts"></div></div>
+  </section>
+
+  <!-- Media -->
+  <section class="view" id="view-media">
+    <header class="view-head"><h1>Media library</h1>
+      <label class="btn primary">Upload<input type="file" id="mediaUpload" multiple accept="image/*,video/*" hidden></label>
+    </header>
+    <div class="media-grid" id="mediaGrid"></div>
+  </section>
+
+  <!-- Accounts -->
+  <section class="view" id="view-accounts">
+    <header class="view-head"><h1>Connected accounts</h1></header>
+    <div id="flash"></div>
+    <div class="connect-row">
+      <a class="btn connect fb" href="/auth/meta">Connect Facebook Pages + Instagram</a>
+      <a class="btn connect yt" href="/auth/google">Connect YouTube channel</a>
+    </div>
+    <p class="muted small">Instagram must be a Business or Creator account linked to a Facebook Page. One Meta login brings in all your Pages and their linked Instagram accounts.</p>
+    <div id="accountList" class="list"></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="view" id="view-settings">
+    <header class="view-head"><h1>Settings</h1></header>
+    <form class="card settings-form" id="keysForm">
+      <h3>Meta app (Facebook + Instagram)</h3>
+      <p class="muted small">From developers.facebook.com → your app → App settings → Basic. Add this redirect URL under Facebook Login → Settings:</p>
+      <code class="copy" id="metaRedirect"></code>
+      <label class="lbl">App ID</label><input name="meta_app_id" autocomplete="off">
+      <label class="lbl">App Secret <span class="muted" id="metaSecretState"></span></label><input name="meta_app_secret" type="password" autocomplete="new-password" placeholder="Paste to set or replace">
+
+      <h3 style="margin-top:22px">Google (YouTube)</h3>
+      <p class="muted small">From console.cloud.google.com → APIs &amp; Services → Credentials → OAuth client (Web application). Authorized redirect URI:</p>
+      <code class="copy" id="googleRedirect"></code>
+      <label class="lbl">Client ID</label><input name="google_client_id" autocomplete="off">
+      <label class="lbl">Client Secret <span class="muted" id="googleSecretState"></span></label><input name="google_client_secret" type="password" autocomplete="new-password" placeholder="Paste to set or replace">
+      <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Save keys</button></div>
+    </form>
+    <form class="card settings-form" id="pwForm">
+      <h3>Change password</h3>
+      <label class="lbl">Current password</label><input name="current" type="password" autocomplete="current-password">
+      <label class="lbl">New password</label><input name="password" type="password" minlength="8" autocomplete="new-password">
+      <div class="row" style="margin-top:14px"><button class="btn" type="submit">Change password</button></div>
+    </form>
+  </section>
+</main>
+
+<!-- Composer -->
+<dialog id="composer">
+  <form method="dialog" id="composeForm">
+    <header class="dlg-head">
+      <h2 id="composeTitle">New post</h2>
+      <button type="button" class="btn ghost" id="composeClose">✕</button>
+    </header>
+    <div class="dlg-body">
+      <div class="col">
+        <label class="lbl">Post to</label>
+        <div id="accountPicker" class="account-picker"></div>
+
+        <div id="ytTitleWrap" hidden>
+          <label class="lbl">YouTube title <span class="count" id="ytTitleCount"></span></label>
+          <input id="ytTitle" maxlength="100" placeholder="Video title">
+        </div>
+
+        <label class="lbl">Caption / description <span class="count" id="captionCount"></span></label>
+        <textarea id="caption" rows="7" placeholder="Write your post…"></textarea>
+
+        <div id="fbLinkWrap" hidden>
+          <label class="lbl">Link (Facebook, optional)</label>
+          <input id="fbLink" type="url" placeholder="https://">
+        </div>
+
+        <label class="lbl">Media</label>
+        <div id="selectedMedia" class="selected-media"></div>
+        <div class="row">
+          <label class="btn ghost">Upload<input type="file" id="composeUpload" multiple accept="image/*,video/*" hidden></label>
+          <button type="button" class="btn ghost" id="pickFromLibrary">From library</button>
+        </div>
+        <div id="libraryPicker" class="media-grid small" hidden></div>
+      </div>
+
+      <div class="col side">
+        <div id="igOpts" class="opt-block" hidden>
+          <h4>Instagram</h4>
+          <label class="lbl">Format</label>
+          <select id="igType">
+            <option value="feed">Feed post / Reel / Carousel</option>
+            <option value="story">Story</option>
+          </select>
+        </div>
+        <div id="ytOpts" class="opt-block" hidden>
+          <h4>YouTube</h4>
+          <label class="lbl">Visibility</label>
+          <select id="ytPrivacy">
+            <option value="public">Public</option>
+            <option value="unlisted">Unlisted</option>
+            <option value="private">Private</option>
+          </select>
+          <label class="lbl">Tags (comma separated)</label>
+          <input id="ytTags" placeholder="arabic, quran, kids">
+          <label class="lbl">Category</label>
+          <select id="ytCategory">
+            <option value="22">People &amp; Blogs</option>
+            <option value="27">Education</option>
+            <option value="24">Entertainment</option>
+            <option value="20">Gaming</option>
+            <option value="28">Science &amp; Technology</option>
+            <option value="26">Howto &amp; Style</option>
+          </select>
+          <label class="check"><input type="checkbox" id="ytKids"> Made for kids</label>
+        </div>
+        <div class="opt-block">
+          <h4>When</h4>
+          <input type="datetime-local" id="when">
+          <p class="muted small" id="tzNote"></p>
+        </div>
+        <div id="errors" class="errors" hidden></div>
+        <div class="target-status" id="targetStatus"></div>
+      </div>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="btn danger ghost" id="deletePost" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="saveDraft">Save draft</button>
+      <button type="button" class="btn ghost" id="publishNow">Publish now</button>
+      <button type="button" class="btn primary" id="schedulePost">Schedule</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

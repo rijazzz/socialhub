@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialHub · Log in</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" action="/login">
+    <div class="brand"><span class="logo">◆</span> SocialHub</div>
+    <p class="muted">Schedule and track Facebook, Instagram and YouTube.</p>
+    <label>Password<input type="password" name="password" autofocus required></label>
+    <p class="error" id="err" hidden>Wrong password.</p>
+    <button class="btn primary" type="submit">Log in</button>
+  </form>
+  <script>if (location.search.includes('e=1')) document.getElementById('err').hidden = false;</script>
+</body>
+</html>

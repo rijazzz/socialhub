@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialHub · Create password</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" action="/setup">
+    <div class="brand"><span class="logo">◆</span> SocialHub</div>
+    <p class="muted">Welcome! Create the password you'll use to log in to your dashboard.</p>
+    <label>New password (8+ characters)<input type="password" name="password" minlength="8" autofocus required></label>
+    <label>Confirm password<input type="password" name="confirm" minlength="8" required></label>
+    <p class="error" id="err" hidden>Passwords must match and be at least 8 characters.</p>
+    <button class="btn primary" type="submit">Create password</button>
+  </form>
+  <script>if (location.search.includes('e=1')) document.getElementById('err').hidden = false;</script>
+</body>
+</html>

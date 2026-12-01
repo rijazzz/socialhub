@@ -1,0 +1,22 @@
+{
+  "name": "socialhub",
+  "version": "1.0.0",
+  "description": "Self-hosted social media scheduler and analytics for Facebook Pages, Instagram and YouTube (a Metricool-style app).",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^3.0.3"
+  }
+}
