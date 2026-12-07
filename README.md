@@ -74,6 +74,12 @@ data/              SQLite database (created on first run)
 uploads/           uploaded media
 ```
 
+## Claude connector
+In SocialHub, go to **Settings → Claude connector → Create connector link**. Then in Claude, go to **Settings → Connectors → Add custom connector** and paste the link. Claude can then list accounts, add media from links, create/schedule/publish posts and read analytics. The link contains a secret, so keep it private. Use **Regenerate** to revoke an old link.
+
+## Auto-update
+`deploy/update.sh` installs a systemd timer that pulls `main` from GitHub every 10 minutes and restarts the app when it changes.
+
 ## Extending
 To add a new platform (TikTok, LinkedIn, X), create `src/platforms/<name>.js` exporting `validate`, `publish`, `fetchAccountMetrics` and `fetchPostMetrics`. Then add an OAuth module and register it in `platforms/index.js` and the `accounts.platform` CHECK constraint.
 

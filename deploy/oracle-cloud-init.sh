@@ -81,5 +81,7 @@ systemctl daemon-reload
 systemctl enable --now socialhub
 systemctl restart caddy
 
+bash $APP_DIR/app/deploy/update.sh || true   # installs the 10-minute auto-update timer
+
 echo "https://$DOMAIN" > $APP_DIR/URL.txt
 echo "SocialHub installed → https://$DOMAIN"

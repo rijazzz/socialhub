@@ -27,6 +27,10 @@ app.use('/media', express.static(config.uploadDir, { maxAge: '7d', fallthrough: 
 
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+// Claude connector — authenticated by the secret token in its URL, not by the login cookie.
+const mcp = require('./mcp');
+mcp.mount(app, express);
+
 // ---------- first-run password setup & login ----------
 const needsSetup = () => !config.envAdminPassword && !settings.get('admin_password_hash');
 const safeEqual = (a, b) => crypto.timingSafeEqual(
@@ -72,6 +76,10 @@ app.post('/api/password', express.json(), (req, res) => {
   settings.set('admin_password_hash', hashPassword(password));
   res.json({ ok: true });
 });
+
+// Claude connector link (shown only to the logged-in owner)
+app.get('/api/connector', (req, res) => res.json({ url: mcp.connectorUrl() }));
+app.post('/api/connector/regenerate', (req, res) => res.json({ url: (mcp.regenerateToken(), mcp.connectorUrl()) }));
 
 // ---------- OAuth ----------
 const done = (res, added, err) => {

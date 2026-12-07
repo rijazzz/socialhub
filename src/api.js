@@ -140,19 +140,21 @@ router.post('/validate', (req, res) => {
   res.json({ errors: validateFor(req.body, (req.body.account_ids || []).map(Number)) });
 });
 
-function savePost(req, res, existingId) {
-  const b = req.body;
+const httpErr = (msg, http, extra = {}) => Object.assign(new Error(msg), { http, ...extra });
+
+// Shared by the REST API and the Claude connector (mcp.js). Throws errors with .http on bad input.
+function persistPost(b, existingId) {
   const accountIds = [...new Set((b.account_ids || []).map(Number))];
   const mode = b.mode || 'draft'; // draft | schedule | now
   if (mode !== 'draft') {
-    if (!accountIds.length) return res.status(400).json({ error: 'Choose at least one account.' });
+    if (!accountIds.length) throw httpErr('Choose at least one account.', 400);
     const errors = validateFor(b, accountIds);
-    if (errors.length) return res.status(400).json({ error: errors.join('\n'), errors });
+    if (errors.length) throw httpErr(errors.join('\n'), 400, { errors });
   }
   let scheduledAt = b.scheduled_at ? Number(b.scheduled_at) : null;
   if (mode === 'now') scheduledAt = Date.now();
   if (mode === 'schedule' && (!scheduledAt || scheduledAt < Date.now() - 60000)) {
-    return res.status(400).json({ error: 'Pick a time in the future.' });
+    throw httpErr('Pick a time in the future.', 400);
   }
   const status = mode === 'draft' ? 'draft' : 'scheduled';
   const fields = {
@@ -180,12 +182,16 @@ function savePost(req, res, existingId) {
     return id;
   });
 
+  const id = tx();
+  if (mode === 'now') setImmediate(scheduler.tick);
+  return postWithTargets(db.prepare('SELECT * FROM posts WHERE id=?').get(id));
+}
+
+function savePost(req, res, existingId) {
   try {
-    const id = tx();
-    if (mode === 'now') setImmediate(scheduler.tick);
-    res.json(postWithTargets(db.prepare('SELECT * FROM posts WHERE id=?').get(id)));
+    res.json(persistPost(req.body, existingId));
   } catch (e) {
-    res.status(e.http || 500).json({ error: e.message });
+    res.status(e.http || 500).json({ error: e.message, errors: e.errors });
   }
 }
 
@@ -223,10 +229,10 @@ function weekdayHour(ms) {
   return [wd, Number(parts.find((p) => p.type === 'hour').value)];
 }
 
-router.get('/analytics', (req, res) => {
-  const days = Math.min(Number(req.query.days) || 30, 365);
+function computeAnalytics(daysIn, platformIn) {
+  const days = Math.min(Number(daysIn) || 30, 365);
   const since = Date.now() - days * 864e5;
-  const platform = req.query.platform || null;
+  const platform = platformIn || null;
   const accounts = db.prepare(`SELECT * FROM accounts WHERE active=1 ${platform ? 'AND platform=?' : ''} ORDER BY platform, name`)
     .all(...(platform ? [platform] : []));
 
@@ -269,12 +275,14 @@ router.get('/analytics', (req, res) => {
   }
   const bestTimes = grid.map((row) => row.map((c) => (c.n ? Math.round(c.sum / c.n) : null)));
 
-  res.json({
+  return {
     days, accounts: accountStats, totals,
     top_posts: [...posts].sort((a, b) => b.engagement - a.engagement).slice(0, 10),
     best_times: bestTimes,
-  });
-});
+  };
+}
+
+router.get('/analytics', (req, res) => res.json(computeAnalytics(req.query.days, req.query.platform)));
 
 router.post('/analytics/refresh', async (req, res) => {
   try {
@@ -291,3 +299,4 @@ router.use((err, req, res, next) => {
 });
 
 module.exports = router;
+module.exports.helpers = { persistPost, postWithTargets, computeAnalytics, publicAccount, mediaRow };

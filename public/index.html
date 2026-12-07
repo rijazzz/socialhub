@@ -116,6 +116,12 @@
       <label class="lbl">Client Secret <span class="muted" id="googleSecretState"></span></label><input name="google_client_secret" type="password" autocomplete="new-password" placeholder="Paste to set or replace">
       <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Save keys</button></div>
     </form>
+    <div class="card settings-form" id="connectorCard">
+      <h3>Claude connector</h3>
+      <p class="muted small">Lets Claude post, schedule and read analytics through SocialHub. In Claude: Settings → Connectors → Add custom connector → paste this URL. Keep it private — anyone with the link can post to your accounts. Regenerate it to cut off old links.</p>
+      <code class="copy" id="connectorUrl">No link yet</code>
+      <div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="connectorBtn">Create connector link</button></div>
+    </div>
     <form class="card settings-form" id="pwForm">
       <h3>Change password</h3>
       <label class="lbl">Current password</label><input name="current" type="password" autocomplete="current-password">

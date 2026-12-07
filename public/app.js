@@ -360,7 +360,18 @@ async function renderSettings() {
   f.meta_app_secret.value = ''; f.google_client_secret.value = '';
   $('#metaSecretState').textContent = s.meta_app_secret_set ? '(saved ✓)' : '(not set)';
   $('#googleSecretState').textContent = s.google_client_secret_set ? '(saved ✓)' : '(not set)';
+  const c = await api('/connector');
+  $('#connectorUrl').textContent = c.url || 'No link yet';
+  $('#connectorBtn').textContent = c.url ? 'Regenerate link' : 'Create connector link';
 }
+$('#connectorBtn').onclick = async () => {
+  const had = $('#connectorUrl').textContent.startsWith('http');
+  if (had && !confirm('Create a new link? The old link will stop working in Claude.')) return;
+  const r = await api('/connector/regenerate', { method: 'POST' });
+  $('#connectorUrl').textContent = r.url;
+  $('#connectorBtn').textContent = 'Regenerate link';
+  toast('Connector link ready — tap it to copy');
+};
 $('#keysForm').onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target;
