@@ -70,7 +70,12 @@ async function downloadToLibrary(url, filename) {
 
   const res = await fetch(u, { redirect: 'follow' });
   if (!res.ok || !res.body) throw new Error(`Download failed (HTTP ${res.status}).`);
-  const mime = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  let mime = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!/^(image|video)\//.test(mime)) {
+    // Some hosts (GitHub raw, Dropbox, S3) send application/octet-stream — fall back to the file extension
+    const byExt = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+    mime = byExt[path.extname(u.pathname).toLowerCase()] || mime;
+  }
   if (!/^(image|video)\//.test(mime)) throw new Error(`The link is not an image or video (got "${mime || 'unknown'}"). Use a direct file link.`);
   const len = Number(res.headers.get('content-length') || 0);
   if (len > 2 * 1024 ** 3) throw new Error('File is larger than 2 GB.');
