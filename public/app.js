@@ -357,6 +357,7 @@ async function renderSettings() {
   $('#googleRedirect').textContent = s.google_redirect;
   f.meta_app_id.value = s.meta_app_id || '';
   f.google_client_id.value = s.google_client_id || '';
+  f.meta_config_id.value = s.meta_config_id || '';
   f.meta_app_secret.value = ''; f.google_client_secret.value = '';
   $('#metaSecretState').textContent = s.meta_app_secret_set ? '(saved ✓)' : '(not set)';
   $('#googleSecretState').textContent = s.google_client_secret_set ? '(saved ✓)' : '(not set)';

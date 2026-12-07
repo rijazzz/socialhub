@@ -25,7 +25,9 @@ function authUrl(req) {
   u.searchParams.set('client_id', config.meta.appId);
   u.searchParams.set('redirect_uri', redirectUri());
   u.searchParams.set('state', state);
-  u.searchParams.set('scope', SCOPES);
+  const configId = require('../settings').get('meta_config_id') || process.env.META_CONFIG_ID;
+  if (configId) u.searchParams.set('config_id', configId); // Facebook Login for Business
+  else u.searchParams.set('scope', SCOPES);
   u.searchParams.set('response_type', 'code');
   return u.toString();
 }

@@ -64,13 +64,14 @@ router.get('/settings', (req, res) => {
     google_redirect: `${config.publicUrl}/auth/google/callback`,
     meta_app_id: config.meta.appId,
     meta_app_secret_set: !!config.meta.appSecret,
+    meta_config_id: settings.get('meta_config_id') || '',
     google_client_id: config.google.clientId,
     google_client_secret_set: !!config.google.clientSecret,
   });
 });
 router.put('/settings', (req, res) => {
   const b = req.body || {};
-  for (const k of ['meta_app_id', 'google_client_id']) if (k in b) settings.set(k, String(b[k] || '').trim());
+  for (const k of ['meta_app_id', 'meta_config_id', 'google_client_id']) if (k in b) settings.set(k, String(b[k] || '').trim());
   // Secrets: only overwrite when a new value is typed
   for (const k of ['meta_app_secret', 'google_client_secret']) if (b[k]) settings.set(k, String(b[k]).trim());
   res.json({ ok: true });
