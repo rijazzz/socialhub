@@ -60,6 +60,11 @@ app.post('/logout', (req, res) => { req.session = null; res.json({ ok: true }); 
 
 app.get('/login.html', (req, res) => (needsSetup() ? res.redirect('/setup.html') : res.sendFile(`${config.publicDir}/login.html`)));
 app.get('/styles.css', (req, res) => res.sendFile(`${config.publicDir}/styles.css`));
+// Home-screen app files must load before login
+app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').sendFile(`${config.publicDir}/manifest.webmanifest`));
+app.get('/sw.js', (req, res) => res.type('application/javascript').sendFile(`${config.publicDir}/sw.js`));
+app.use('/icons', express.static(`${config.publicDir}/icons`, { maxAge: '7d' }));
+app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (req, res) => res.sendFile(`${config.publicDir}/icons/apple-touch-icon.png`));
 
 // Everything below requires login
 app.use((req, res, next) => {

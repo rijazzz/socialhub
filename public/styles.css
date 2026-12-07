@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; font-size: 14px; }
+body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; font-size: 14px; }
 h1 { font-size: 20px; margin: 0; } h2 { font-size: 18px; margin: 0; flex: 1; } h3 { font-size: 15px; margin: 0 0 12px; } h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 a { color: var(--brand); }
 .muted { color: var(--muted); } .small { font-size: 12px; }

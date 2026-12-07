@@ -386,6 +386,7 @@ $('#pwForm').onsubmit = async (e) => {
 $$('code.copy').forEach((c) => (c.onclick = () => { navigator.clipboard?.writeText(c.textContent); toast('Copied'); }));
 
 // ---------------- Boot ----------------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 $('#logoutBtn').onclick = async () => { await fetch('/logout', { method: 'POST' }); location.href = '/login.html'; };
 (async () => {
   state.status = await api('/status');
