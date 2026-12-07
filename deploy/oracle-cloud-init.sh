@@ -10,6 +10,12 @@ REPO="${REPO:-https://github.com/rijazzz/socialhub.git}"
 APP_DIR=/opt/socialhub
 export DEBIAN_FRONTEND=noninteractive
 
+# --- 2 GB swap (the free 1 GB AMD shape needs it for npm installs and video uploads) ---
+if ! swapon --show | grep -q /swapfile; then
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 # --- packages ---
 echo iptables-persistent iptables-persistent/autosave_v4 boolean true | debconf-set-selections
 echo iptables-persistent iptables-persistent/autosave_v6 boolean true | debconf-set-selections
