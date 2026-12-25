@@ -115,9 +115,9 @@ function block(o, t) {
   const a = document.createElement('p'), b = document.createElement('p'); a.className = 'o'; b.className = 't'; a.dir = 'auto'; b.dir = 'auto';
   a.textContent = o; b.textContent = t; d.append(a, b); $('feed').append(d); return { a, b };
 }
-let stick = true;
-addEventListener('scroll', () => { stick = innerHeight + scrollY > document.documentElement.scrollHeight - 300; }, { passive: true });
-const down = () => { if (stick) scrollTo(0, document.documentElement.scrollHeight); };
+let stick = true, reading = false, bookAt = 0;
+addEventListener('scroll', () => { if (!reading) stick = innerHeight + scrollY > document.documentElement.scrollHeight - 300; }, { passive: true });
+const down = () => { if (stick && !reading) scrollTo(0, document.documentElement.scrollHeight); };
 function current() {
   // A new paragraph starts after a pause, or at a sentence end once the paragraph is long enough.
   if (line && (Date.now() - lastText > 4000 || (line.t.length > 140 && /[.?!。؟।]\s*$/.test(line.t)) || line.t.length > 320)) line = null;
@@ -195,7 +195,7 @@ addEventListener('pagehide', () => save(true));
 
 // ---------- controls
 $('go').onclick = () => (running ? stop() : start());
-function setLang(l) { const change = l !== lang; lang = l; store.set('lang', l); $('ml').setAttribute('aria-pressed', l === 'ml'); $('en').setAttribute('aria-pressed', l === 'en'); const other = l !== 'ml' && l !== 'en'; $('other').value = other ? l : ''; $('other').classList.toggle('on', other); if (change) { line = null; hush(); if (running) { status('Changing language…'); connect(); } retranslate(); } }
+function setLang(l) { const change = l !== lang; lang = l; store.set('lang', l); $('ml').setAttribute('aria-pressed', l === 'ml'); $('en').setAttribute('aria-pressed', l === 'en'); const other = l !== 'ml' && l !== 'en'; $('other').value = other ? l : ''; $('other').classList.toggle('on', other); if (change) { line = null; hush(); if (running) { status('Changing language…'); connect(); } retranslate(); } if (reading) drawBook(); }
 for (const [code, name] of Object.entries(LANGS)) if (code !== 'ml' && code !== 'en') $('other').add(new Option(name, code));
 $('other').onchange = (e) => { if (e.target.value) setLang(e.target.value); };
 if (!LANGS[lang]) lang = 'ml';
@@ -215,6 +215,34 @@ $('invite').onclick = async () => {
   try { await navigator.clipboard.writeText(url); status('Link copied'); } catch { status(url); }
 };
 $('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (!running) openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; };
+
+// ---------- Friday khutbah text: stored on the server, given only to the logged-in owner. Listening goes on meanwhile.
+let book = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; e.dir = 'auto'; return e; };
+function drawBook() {
+  const B = $('book'), ml = lang === 'ml';
+  const link = el('a', '', 'Official khutbah archive (UAE Awqaf)'); link.href = 'https://www.awqaf.gov.ae/khutba-archive'; link.target = '_blank'; link.rel = 'noreferrer';
+  const official = el('p', '', ''); official.append(link);
+  if (!book?.parts) { B.replaceChildren(el('h2', '', 'Khutbah text'), el('p', 'note', book?.message || 'Loading…'), official); return; }
+  const day = new Date(`${book.date}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  B.replaceChildren(el('h2', '', (ml && book.title_ml) || book.title_en), el('p', 'note', `${day}. ${book.source}${ml ? ' Malayalam translated by Claude.' : ''}`),
+    ...book.parts.map((x) => { const d = el('div', 'p', ''); d.append(el('p', 'o', x.ar), el('p', 't', (ml && x.ml) || x.en)); return d; }), official);
+}
+async function loadBook() {
+  try {
+    const r = await fetch('/api/khutbah', { cache: 'no-store' });
+    if (r.status === 401) book = { message: 'The official text is on the UAE Awqaf website. If this is your own SocialHub, log in there first to see the saved text here.' };
+    else if (!r.ok) throw new Error(r.status);
+    else book = (await r.json()) || { message: 'No khutbah is saved yet.' };
+  } catch { if (!book?.parts) book = { message: 'Could not load the text. Check the internet and try again.' }; }
+  if (reading) drawBook();
+}
+$('khutbah').onclick = () => {
+  const y = scrollY; reading = !reading;
+  document.body.classList.toggle('reading', reading); $('book').hidden = !reading;
+  $('khutbah').setAttribute('aria-pressed', reading); $('khutbah').textContent = reading ? 'Back to live' : 'Khutbah text';
+  if (reading) { drawBook(); scrollTo(0, bookAt); loadBook(); } else { bookAt = y; scrollTo(0, stick ? document.documentElement.scrollHeight : 0); }
+};
 $('chkey').onclick = () => { $('setup').hidden = false; scrollTo(0, 0); };
 $('savekey').onclick = async () => {
   const k = $('key').value.trim(); if (k.length < 20) { $('keymsg').textContent = 'That does not look like a full key.'; return; }

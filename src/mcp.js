@@ -16,6 +16,7 @@ const config = require('./config');
 const settings = require('./settings');
 const scheduler = require('./scheduler');
 const { helpers } = require('./api');
+const khutbah = require('./khutbah');
 
 // ---------- token ----------
 function getToken() { return settings.get('mcp_token'); }
@@ -249,6 +250,21 @@ function buildServer() {
     inputSchema: {},
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   }, async () => { await scheduler.captureAnalytics(); return ok('Analytics refreshed.'); });
+
+  server.registerTool('save_khutbah', {
+    title: 'Save a Friday khutbah text',
+    description: 'Save the khutbah text shown under "Khutbah text" in the Live Translator page (visible only to the logged-in owner). ' +
+      'Replaces the text for that date, or adds parts to the end when append is true, so a long text can be sent in pieces.',
+    inputSchema: {
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Friday date, YYYY-MM-DD'),
+      title_en: z.string().max(300).default(''),
+      title_ml: z.string().max(300).default(''),
+      source: z.string().max(500).default('').describe('Where the text comes from'),
+      parts: z.array(z.object({ ar: z.string().default(''), en: z.string().default(''), ml: z.string().default('') })).min(1).max(200),
+      append: z.boolean().default(false),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  }, async (a) => { try { return ok(khutbah.save(a)); } catch (e) { return fail(e.message); } });
 
   return server;
 }

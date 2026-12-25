@@ -9,6 +9,7 @@ const api = require('./api');
 const meta = require('./auth/meta');
 const google = require('./auth/google');
 const scheduler = require('./scheduler');
+const khutbah = require('./khutbah');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -110,6 +111,9 @@ app.get('/auth/google', (req, res) => {
 app.get('/auth/google/callback', async (req, res) => {
   try { done(res, await google.handleCallback(req)); } catch (e) { done(res, [], e.message); }
 });
+
+// Khutbah text for the Live Translator page (owner only)
+app.get('/api/khutbah', (req, res) => res.set('Cache-Control', 'no-store').json(khutbah.latest()));
 
 app.use('/api', api);
 app.use(express.static(config.publicDir));

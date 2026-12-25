@@ -34,10 +34,12 @@ footer>div{max-width:760px;margin:auto}
 #meter{height:6px;border-radius:3px;background:var(--deep);margin:6px 0 10px;overflow:hidden}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--hot)}
 #go{width:100%;min-height:56px;font-size:20px;background:var(--ink);color:var(--deep)}#go.on{background:var(--hot)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
+.reading #live,.reading #more,.reading #setup{display:none}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1>Live Translator</h1>
 <div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
+<button id="khutbah" aria-pressed="false">Khutbah text</button>
 <label for="size">Text size</label><input id="size" type="range" min="16" max="42" value="24"></div></header>
 <main>
 <section id="setup" hidden><h2>Get your free Google key</h2>
@@ -59,6 +61,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <p><label for="key">Paste your Google key here</label></p><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
 <p class="row"><button id="savekey">Save</button><span id="keymsg" class="note" role="status"></span></p>
 <p class="note">Your key is saved only in this browser. The person who sent you this link cannot see it. Never send your key to anyone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
+<section id="book" hidden></section>
 <section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically. Choose above which language you want to read.</p><div id="feed" aria-live="polite"></div></section>
 <section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share text</button><button id="invite">Share app</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
 <details><summary class="note">Technical details</summary><pre id="log"></pre></details></section>
