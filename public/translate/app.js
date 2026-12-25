@@ -28,7 +28,15 @@ let ws = null, ready = false, wanted = 0, retries = 0, retryTimer = 0, pending =
 let ctx = null, stream = null, node = null, source = null, lock = null, playAt = 0, playing = new Set();
 let session = null, line = null, lastText = 0, lastLoud = 0, startedAt = 0;
 
-const status = (s) => { $('status').textContent = s; };
+// Normal states stay hidden (the button and the sound line show them), so the words get the room. Short notes go away by themselves.
+let noteTimer = 0, stick = true, reading = false, bookAt = 0;
+const down = () => { if (running && stick && !reading) scrollTo(0, document.documentElement.scrollHeight); };
+const status = (s) => {
+  const e = $('status'); if (e.textContent === s && s === 'Listening') return;
+  clearTimeout(noteTimer); e.textContent = s; const quiet = (on) => { e.classList.toggle('quiet', on); document.body.classList.toggle('note-up', !on); down(); }; quiet(/^(Ready|Listening)$/.test(s));
+  if (/^(Copied|Link copied|Could not copy|Stopped|Ready\.)/.test(s)) noteTimer = setTimeout(() => quiet(true), 4000);
+};
+const sheet = $('sheet'), closeSheet = () => { if (sheet.open) sheet.close(); };
 const logs = [];
 const log = (s) => { logs.push(`${new Date().toTimeString().slice(0, 8)} ${s}`); if (logs.length > 80) logs.shift(); $('log').textContent = logs.join('\n'); };
 
@@ -110,14 +118,14 @@ function connect() {
 }
 
 // ---------- what comes back
+const side = (t) => (/[\u0590-\u08ff]/.test(t) ? 'rtl' : 'auto'); // a stray English word must not turn an Arabic line around
 function block(o, t) {
   const d = document.createElement('div'); d.className = 'p';
-  const a = document.createElement('p'), b = document.createElement('p'); a.className = 'o'; b.className = 't'; a.dir = 'auto'; b.dir = 'auto';
+  const a = document.createElement('p'), b = document.createElement('p'); a.className = 'o'; b.className = 't'; a.dir = side(o); b.dir = 'auto';
   a.textContent = o; b.textContent = t; d.append(a, b); $('feed').append(d); return { a, b };
 }
-let stick = true, reading = false, bookAt = 0;
-addEventListener('scroll', () => { if (!reading) stick = innerHeight + scrollY > document.documentElement.scrollHeight - 300; }, { passive: true });
-const down = () => { if (stick && !reading) scrollTo(0, document.documentElement.scrollHeight); };
+const showLatest = () => { $('latest').hidden = !running || reading || stick; };
+addEventListener('scroll', () => { if (!reading) stick = innerHeight + scrollY > document.documentElement.scrollHeight - 300; showLatest(); }, { passive: true });
 function current() {
   // A new paragraph starts after a pause, or at a sentence end once the paragraph is long enough.
   if (line && (Date.now() - lastText > 4000 || (line.t.length > 140 && /[.?!。؟।]\s*$/.test(line.t)) || line.t.length > 320)) line = null;
@@ -126,7 +134,7 @@ function current() {
 }
 function content(c) {
   const inp = c.inputTranscription?.text, out = c.outputTranscription?.text;
-  if (inp) { const l = current(); l.o += inp; l.el.a.textContent = l.o.trim(); }
+  if (inp) { const l = current(); l.o += inp; l.el.a.textContent = l.o.trim(); l.el.a.dir = side(l.o); }
   if (out) { const l = current(); l.t += out; l.lang = lang; l.el.b.textContent = l.t.trim(); }
   if (inp || out) { lastText = Date.now(); status(place.lost && reading ? 'Not in the official text now. Tap Back to live.' : 'Listening'); down(); save(); }
   if (inp) followText(inp);
@@ -151,7 +159,7 @@ function save(now) {
   if (now) put(); else saveTimer = setTimeout(put, 2000);
 }
 const asText = () => (session?.lines || []).flatMap((l) => [l.o.trim(), l.t.trim(), '']).join('\n');
-function openSession(s) { session = { id: s.id, lines: s.lines.map((l) => ({ ...l })) }; line = null; $('feed').replaceChildren(); for (const l of session.lines) l.el = block(l.o, l.t); $('hint').hidden = true; $('list').hidden = true; scrollTo(0, 0); }
+function openSession(s) { session = { id: s.id, lines: s.lines.map((l) => ({ ...l })) }; line = null; $('feed').replaceChildren(); for (const l of session.lines) l.el = block(l.o, l.t); $('hint').hidden = true; $('list').hidden = true; closeSheet(); if (reading) $('khutbah').click(); scrollTo(0, 0); }
 
 // Lines heard in the other language are translated again when the language is changed.
 let redo = 0;
@@ -172,7 +180,7 @@ async function retranslate() {
 // ---------- start and stop
 async function start() {
   if (!key) { $('setup').hidden = false; $('key').focus(); status('Add your Google key first'); return; }
-  running = true; $('go').textContent = 'Stop'; $('go').classList.add('on'); status('Starting…'); $('list').hidden = true;
+  running = true; $('setup').hidden = true; $('go').textContent = 'Stop'; $('go').classList.add('on'); status('Starting…'); $('list').hidden = true;
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)(); const resumed = ctx.resume();
     if (!node) { const u = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); node = new AudioWorkletNode(ctx, 'pcm', { numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }); node.port.onmessage = onAudio; const mute = ctx.createGain(); mute.gain.value = 0; node.connect(mute).connect(ctx.destination); }
@@ -186,7 +194,7 @@ async function start() {
 }
 function stop() {
   running = false; clearTimeout(retryTimer); wanted++; closeMic(); hush(); ready = false; const old = ws; ws = null; try { old?.close(); } catch {}
-  lock?.release?.().catch(() => {}); lock = null; $('go').textContent = 'Start listening'; $('go').classList.remove('on'); document.querySelector('#meter i').style.transform = 'scaleX(0)'; status('Stopped'); save(true);
+  lock?.release?.().catch(() => {}); lock = null; $('go').textContent = 'Start listening'; $('go').classList.remove('on'); document.querySelector('#meter i').style.transform = 'scaleX(0)'; status('Stopped. Copy or share it in Options.'); showLatest(); save(true);
 }
 async function wake() { try { lock = await navigator.wakeLock.request('screen'); } catch { log('screen lock not available'); } }
 setInterval(() => { if (!running || !ready) return; const t = Date.now(); if (t - lastLoud > 10000) status('Very quiet. Move the phone closer to the sound.'); else if (t - lastText > 15000 && t - startedAt > 15000) status('I hear sound, waiting for clear speech'); }, 3000);
@@ -196,7 +204,10 @@ addEventListener('pagehide', () => save(true));
 
 // ---------- controls
 $('go').onclick = () => (running ? stop() : start());
-function setLang(l) { const change = l !== lang; lang = l; store.set('lang', l); $('ml').setAttribute('aria-pressed', l === 'ml'); $('en').setAttribute('aria-pressed', l === 'en'); const other = l !== 'ml' && l !== 'en'; $('other').value = other ? l : ''; $('other').classList.toggle('on', other); if (change) { line = null; hush(); if (running) { status('Changing language…'); connect(); } retranslate(); } if (reading) drawBook(); }
+$('options').onclick = $('to').onclick = () => { $('list').hidden = true; $('saved').setAttribute('aria-expanded', false); sheet.showModal(); sheet.scrollTop = 0; };
+$('done').onclick = closeSheet; sheet.onclick = (e) => { if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) closeSheet(); };
+$('latest').onclick = () => { stick = true; down(); showLatest(); };
+function setLang(l) { const change = l !== lang; lang = l; store.set('lang', l); $('ml').setAttribute('aria-pressed', l === 'ml'); $('en').setAttribute('aria-pressed', l === 'en'); $('to').textContent = `${l === 'ml' ? 'മലയാളം' : LANGS[l]} ▾`; const other = l !== 'ml' && l !== 'en'; $('other').value = other ? l : ''; $('other').classList.toggle('on', other); if (change) { line = null; hush(); if (running) { status('Changing language…'); connect(); } retranslate(); } if (reading) drawBook(); }
 for (const [code, name] of Object.entries(LANGS)) if (code !== 'ml' && code !== 'en') $('other').add(new Option(name, code));
 $('other').onchange = (e) => { if (e.target.value) setLang(e.target.value); };
 if (!LANGS[lang]) lang = 'ml';
@@ -207,15 +218,16 @@ const setOrig = (on) => { store.set('orig', on); $('orig').setAttribute('aria-pr
 $('orig').onclick = () => setOrig($('orig').getAttribute('aria-pressed') !== 'true'); setOrig(store.get('orig', true));
 const setSize = (v) => { document.documentElement.style.setProperty('--fs', `${v}px`); $('size').value = v; store.set('size', v); };
 $('size').oninput = (e) => setSize(e.target.value); setSize(store.get('size', 24));
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(asText()); status('Copied'); } catch { status('Could not copy'); } };
+$('copy').onclick = async () => { closeSheet(); try { await navigator.clipboard.writeText(asText()); status('Copied'); } catch { status('Could not copy'); } };
 if (!navigator.share) $('share').hidden = true;
 $('share').onclick = () => navigator.share({ title: 'Live Translator', text: asText() }).catch(() => {});
 $('invite').onclick = async () => {
+  closeSheet();
   const url = location.origin + location.pathname;
   if (navigator.share) return navigator.share({ title: 'Live Translator', url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); status('Link copied'); } catch { status(url); }
 };
-$('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (!running) openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; };
+$('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; $('saved').setAttribute('aria-expanded', !L.hidden); const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (running) { closeSheet(); status('Tap Stop first, then open a saved one.'); } else openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; L.style.marginTop = '10px'; L.scrollIntoView({ block: 'nearest' }); };
 
 // ---------- Friday khutbah text: the full text is given only to the logged-in owner, everyone else gets the summary. Listening goes on meanwhile.
 let book = null, follow = null, followed = null, place = { part: -1, lost: false }, touchedAt = 0;
@@ -232,7 +244,7 @@ function markPart() {
   if (reading && all[place.part] && Date.now() - touchedAt > 8000) all[place.part].scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 for (const t of ['touchmove', 'wheel']) addEventListener(t, () => { touchedAt = Date.now(); }, { passive: true });
-const label = () => { $('khutbah').textContent = reading ? 'Back to live' : place.part >= 0 ? 'Follow khutbah' : 'Khutbah text'; };
+const label = () => { $('khutbah').textContent = reading ? 'Back to live' : place.part >= 0 ? 'Follow khutbah' : 'Khutbah'; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; e.dir = 'auto'; return e; };
 function drawBook() {
   const B = $('book'), ml = lang === 'ml';
@@ -266,10 +278,10 @@ async function loadBook() {
 $('khutbah').onclick = () => {
   const y = scrollY; reading = !reading;
   document.body.classList.toggle('reading', reading); $('book').hidden = !reading;
-  $('khutbah').setAttribute('aria-pressed', reading); label();
+  $('khutbah').setAttribute('aria-pressed', reading); label(); showLatest();
   if (reading) { drawBook(); scrollTo(0, bookAt); touchedAt = 0; markPart(); loadBook(); } else { bookAt = y; scrollTo(0, stick ? document.documentElement.scrollHeight : 0); }
 };
-$('chkey').onclick = () => { $('setup').hidden = false; scrollTo(0, 0); };
+$('chkey').onclick = () => { closeSheet(); if (reading) $('khutbah').click(); $('setup').hidden = false; scrollTo(0, 0); };
 $('savekey').onclick = async () => {
   const k = $('key').value.trim(); if (k.length < 20) { $('keymsg').textContent = 'That does not look like a full key.'; return; }
   $('keymsg').textContent = 'Checking…';

@@ -9,11 +9,12 @@
 <meta name="theme-color" content="#5f1522"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Anek+Latin:wght@400;600;700&family=Anek+Malayalam:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#130c0d;--rug:#5f1522;--deep:#3b0d16;--ink:#f6ecdf;--dim:#c9b3a6;--hot:#f2b8a0;--fs:24px}
+:root{color-scheme:dark;--bg:#130c0d;--rug:#5f1522;--deep:#3b0d16;--ink:#f6ecdf;--dim:#c9b3a6;--hot:#f2b8a0;--fs:24px;--safe:max(0px,env(safe-area-inset-bottom) - 14px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin","Anek Malayalam",system-ui,sans-serif;overflow-x:clip;padding-bottom:170px}
-header{background:var(--rug);padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
-h1{font-size:24px;line-height:1.1;margin:0 0 12px}h2{font-size:22px;line-height:1.2;margin:18px 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin","Anek Malayalam",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + var(--safe))}
+body.note-up{padding-bottom:calc(134px + var(--safe))}
+header{background:var(--rug);padding:calc(6px + env(safe-area-inset-top)) 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;line-height:1.1;margin:0}h2{font-size:22px;line-height:1.2;margin:18px 0 6px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button,.btn{font:600 16px "Anek Latin","Anek Malayalam",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 .btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -28,20 +29,24 @@ main{max-width:760px;margin:auto;padding:0 16px}
 input[type=password]{width:100%;font:16px monospace;background:#231516;color:var(--ink);border:1px solid #6d4a48;border-radius:10px;padding:12px;min-height:48px}
 summary{cursor:pointer;padding:10px 0;color:var(--hot)}ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
 .item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;align-items:center}
-footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
-footer>div{max-width:760px;margin:auto}
-#status{font-size:15px;min-height:22px;overflow-wrap:break-word}
-#meter{height:6px;border-radius:3px;background:var(--deep);margin:6px 0 10px;overflow:hidden}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--hot)}
-#go{width:100%;min-height:56px;font-size:20px;background:var(--ink);color:var(--deep)}#go.on{background:var(--hot)}
+footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:8px 16px calc(8px + var(--safe))}
+#bar{max-width:760px;margin:auto;display:flex;gap:8px}#bar button{min-height:46px;padding:0 12px;line-height:1.15}
+#go{flex:1;background:var(--ink);color:var(--deep)}#go.on{background:var(--hot)}
+#meter{position:absolute;inset:0 0 auto;height:3px;overflow:hidden}#meter i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:var(--hot)}
+#tips{position:absolute;inset:auto 16px calc(100% + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#status{background:var(--ink);color:var(--deep);font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere}
+#status.quiet{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+#latest{pointer-events:auto;box-shadow:0 0 0 2px var(--bg)}
+dialog{color:var(--ink);background:#231516;border:0;width:100%;max-width:760px;max-height:85vh;max-height:85dvh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0009}dialog h2{margin:0}dialog h3{font-size:15px;line-height:1.3;color:var(--dim);margin:18px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid select{width:100%;grid-column:1/-1}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
-#book .p{scroll-margin-top:20px}.now{border-left:3px solid var(--hot);padding-left:10px;margin-left:-13px}
-.reading #live,.reading #more,.reading #setup{display:none}
+#book .p{scroll-margin-top:calc(20px + env(safe-area-inset-top))}.now{border-left:3px solid var(--hot);padding-left:10px;margin-left:-13px}
+.reading #live,.reading #setup{display:none}
 [hidden]{display:none!important}
 </style></head><body>
-<header><h1>Live Translator</h1>
-<div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
-<button id="khutbah" aria-pressed="false">Khutbah text</button>
-<label for="size">Text size</label><input id="size" type="range" min="16" max="42" value="24"></div></header>
+<header><h1>Live Translator</h1><button id="to" aria-haspopup="dialog">മലയാളം</button></header>
 <main>
 <section id="setup" hidden><h2>Get your free Google key</h2>
 <p class="note">You do this one time only. It takes a few minutes and needs a Google account. No payment card.</p>
@@ -63,10 +68,17 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <p class="row"><button id="savekey">Save</button><span id="keymsg" class="note" role="status"></span></p>
 <p class="note">Your key is saved only in this browser. The person who sent you this link cannot see it. Never send your key to anyone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
 <section id="book" hidden></section>
-<section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically. Choose above which language you want to read.</p><div id="feed" aria-live="polite"></div></section>
-<section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share text</button><button id="invite">Share app</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
-<details><summary class="note">Technical details</summary><pre id="log"></pre></details></section>
+<section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically. To read in another language, tap the language button at the top.</p><div id="feed" aria-live="polite"></div></section>
 </main>
-<footer><div><div id="status" role="status">Ready</div><div id="meter" aria-hidden="true"><i></i></div><button id="go">Start listening</button></div></footer>
+<footer><div id="meter" aria-hidden="true"><i></i></div>
+<div id="tips"><button id="latest" hidden>Latest ↓</button><div id="status" class="quiet" role="status">Ready</div></div>
+<div id="bar"><button id="options" aria-haspopup="dialog">Options</button><button id="khutbah" aria-pressed="false">Khutbah</button><button id="go">Start listening</button></div></footer>
+<dialog id="sheet" aria-labelledby="sheett"><div class="top"><h2 id="sheett">Options</h2><button id="done">Done</button></div>
+<h3>Translate into</h3><div class="grid"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select></div>
+<h3><label for="size">Text size</label></h3><div class="row"><span aria-hidden="true">A</span><input id="size" type="range" min="16" max="42" value="24"><span aria-hidden="true" style="font-size:26px">A</span></div>
+<h3>While listening</h3><div class="grid"><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Show original</button></div>
+<h3>This translation</h3><div class="grid"><button id="copy">Copy text</button><button id="share">Share text</button></div>
+<h3>App</h3><div class="grid"><button id="saved" aria-expanded="false">Saved</button><button id="invite">Share app</button><button id="chkey">Change key</button></div><div id="list" hidden></div>
+<details><summary class="note">Technical details</summary><pre id="log"></pre></details></dialog>
 <script src="follow.js"></script>
 <script src="app.js"></script></body></html>
