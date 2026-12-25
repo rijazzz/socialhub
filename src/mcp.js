@@ -94,6 +94,9 @@ async function downloadToLibrary(url, filename) {
 }
 
 // ---------- server ----------
+// Clients holding an older copy of the tool list send new list fields as JSON text.
+const fromJson = (v) => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } };
+
 function buildServer() {
   const server = new McpServer({ name: 'SocialHub', version: '1.0.0' }, {
     instructions:
@@ -261,7 +264,7 @@ function buildServer() {
       title_ml: z.string().max(300).default(''),
       source: z.string().max(500).default('').describe('Where the text comes from'),
       parts: z.array(z.object({ ar: z.string().default(''), en: z.string().default(''), ml: z.string().default('') })).max(200).default([]),
-      summary: z.array(z.object({ en: z.string().max(600), ml: z.string().max(900) })).max(12).optional()
+      summary: z.preprocess(fromJson, z.array(z.object({ en: z.string().max(600), ml: z.string().max(900) })).max(12).optional())
         .describe('Main points in your own words, shown publicly. Never copy the official text here. With append and no parts, only the summary changes.'),
       append: z.boolean().default(false),
     },
