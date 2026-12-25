@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Live Translator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Listens to Arabic, Hindi and many other languages and shows them live in English or Malayalam.">
+<meta name="description" content="Listens to Arabic, Hindi and many other languages and translates them live into English, Malayalam and more.">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Live Translator"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -19,6 +19,7 @@ button,.btn{font:600 16px "Anek Latin","Anek Malayalam",sans-serif;color:var(--i
 .btn{display:inline-flex;align-items:center;text-decoration:none}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+select{font:600 16px "Anek Latin",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;height:44px;padding:0 10px;max-width:100%}select.on{background:var(--ink);color:var(--deep)}
 input[type=range]{flex:1 1 110px;accent-color:var(--hot);height:44px}
 main{max-width:760px;margin:auto;padding:0 16px}
 .note{color:var(--dim);margin:6px 0 12px}
@@ -36,7 +37,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1>Live Translator</h1>
-<div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
+<div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
 <label for="size">Text size</label><input id="size" type="range" min="16" max="42" value="24"></div></header>
 <main>
 <section id="setup" hidden><h2>Get your free Google key</h2>
@@ -58,7 +59,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <p><label for="key">Paste your Google key here</label></p><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
 <p class="row"><button id="savekey">Save</button><span id="keymsg" class="note" role="status"></span></p>
 <p class="note">Your key is saved only in this browser. The person who sent you this link cannot see it. Never send your key to anyone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
-<section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically.</p><div id="feed" aria-live="polite"></div></section>
+<section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically. Choose above which language you want to read.</p><div id="feed" aria-live="polite"></div></section>
 <section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share text</button><button id="invite">Share app</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
 <details><summary class="note">Technical details</summary><pre id="log"></pre></details></section>
 </main>
