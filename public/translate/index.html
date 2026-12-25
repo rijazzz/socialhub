@@ -29,7 +29,8 @@ main{max-width:760px;margin:auto;padding:0 16px}
 .t{font-size:var(--fs);line-height:1.5;margin:0;overflow-wrap:break-word}.noo .p .o{display:none}
 input[type=password]{width:100%;font:16px monospace;background:#191231;color:var(--ink);border:1px solid #6a58ad;border-radius:10px;padding:12px;min-height:48px}
 summary{cursor:pointer;padding:10px 0;color:var(--hot)}ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
-.item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;align-items:center}
+.item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;align-items:center}
+.one{display:flex;gap:8px;margin-bottom:8px}.one .item{flex:1}.del{flex:none}.del.sure{background:var(--hot);color:var(--dark)}
 footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:8px 16px calc(8px + var(--safe))}
 #bar{max-width:760px;margin:auto;display:flex;gap:8px}#bar button{min-height:46px;padding:0 12px;line-height:1.15}
 #go{flex:1;background:var(--ink);color:var(--dark)}#go.on{background:var(--hot)}
@@ -79,7 +80,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <h3><label for="size">Text size</label></h3><div class="row"><span aria-hidden="true">A</span><input id="size" type="range" min="16" max="42" value="24"><span aria-hidden="true" style="font-size:26px">A</span></div>
 <h3>While listening</h3><div class="grid"><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Show original</button><button id="fix" aria-pressed="true">Auto-correct</button><button id="noise" aria-pressed="false">Noise filter</button></div>
 <p class="note">Auto-correct checks each finished paragraph again and fixes words that were misheard. Noise filter is for someone talking close to the phone in a noisy place. Keep it off in a mosque or hall.</p>
-<h3>This translation</h3><div class="grid"><button id="copy">Copy text</button><button id="share">Share text</button><button id="fixall">Correct mistakes</button></div>
+<h3>This translation</h3><div class="grid"><button id="copy">Copy text</button><button id="share">Share text</button><button id="fixall">Correct mistakes</button><button id="clear">Clear screen</button></div>
 <h3>App</h3><div class="grid"><button id="saved" aria-expanded="false">Saved</button><button id="invite">Share app</button><button id="chkey">Change key</button></div><div id="list" hidden></div>
 <details><summary class="note">Technical details</summary><pre id="log"></pre></details></dialog>
 <script src="follow.js"></script>

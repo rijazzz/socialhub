@@ -35,7 +35,7 @@ const down = () => { if (running && stick && !reading) scrollTo(0, document.docu
 const status = (s) => {
   const e = $('status'); if (e.textContent === s && s === 'Listening') return;
   clearTimeout(noteTimer); e.textContent = s; const quiet = (on) => { e.classList.toggle('quiet', on); document.body.classList.toggle('note-up', !on); down(); }; quiet(/^(Ready|Listening)$/.test(s));
-  if (/^(Copied|Link copied|Could not copy|Stopped|Checked and saved|Open a saved|Tap Stop first|Ready\.)/.test(s)) noteTimer = setTimeout(() => quiet(true), 4000);
+  if (/^(Copied|Link copied|Could not copy|Stopped|Checked and saved|Cleared|Nothing to clear|Open a saved|Tap Stop first|Ready\.)/.test(s)) noteTimer = setTimeout(() => quiet(true), 4000);
 };
 const sheet = $('sheet'), closeSheet = () => { if (sheet.open) sheet.close(); };
 const logs = [];
@@ -279,7 +279,30 @@ $('invite').onclick = async () => {
   if (navigator.share) return navigator.share({ title: 'R³F³ Translator', url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); status('Link copied'); } catch { status(url); }
 };
-$('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; $('saved').setAttribute('aria-expanded', !L.hidden); const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (running) { closeSheet(); status('Tap Stop first, then open a saved one.'); } else openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; L.style.marginTop = '10px'; L.scrollIntoView({ block: 'nearest' }); };
+function drawSaved() {
+  const L = $('list'), all = store.get('sessions', []); L.style.marginTop = '10px';
+  L.replaceChildren(...all.map((s) => {
+    const row = document.createElement('div'), b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'), d = document.createElement('button');
+    row.className = 'one'; b.className = 'item'; d.className = 'del'; d.textContent = 'Delete';
+    x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y);
+    b.onclick = () => { if (running) { closeSheet(); status('Tap Stop first, then open a saved one.'); } else openSession(s); };
+    d.onclick = () => { // the second tap deletes
+      if (running && s.id === session?.id) { closeSheet(); return status('Tap Stop first, then delete it.'); }
+      if (!d.classList.contains('sure')) { d.classList.add('sure'); d.textContent = 'Sure?'; setTimeout(() => { d.classList.remove('sure'); d.textContent = 'Delete'; }, 4000); return; }
+      if (s.id === session?.id) clearScreen(false);
+      store.set('sessions', store.get('sessions', []).filter((v) => v.id !== s.id)); drawSaved();
+    };
+    row.append(b, d); return row;
+  }));
+  if (!all.length) L.textContent = 'Nothing saved yet.';
+}
+$('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; $('saved').setAttribute('aria-expanded', !L.hidden); if (L.hidden) return; drawSaved(); L.scrollIntoView({ block: 'nearest' }); };
+// Empties the screen. The text stays under Saved, and listening goes on in a new one.
+function clearScreen(keep) {
+  if (keep) save(true); clearTimeout(saveTimer); clearTimeout(quietTimer); toFix = []; fixAll = 0; line = null; stick = true;
+  session = running ? { id: new Date().toISOString(), lines: [] } : null; $('feed').replaceChildren(); $('hint').hidden = running; showLatest();
+}
+$('clear').onclick = () => { closeSheet(); if (reading) $('khutbah').click(); if (!session?.lines.length) return status('Nothing to clear'); clearScreen(true); scrollTo(0, 0); status('Cleared. The text is still in Saved.'); };
 
 // ---------- Friday khutbah text: the full text is given only to the logged-in owner, everyone else gets the summary. Listening goes on meanwhile.
 let book = null, follow = null, followed = null, place = { part: -1, lost: false }, touchedAt = 0;
