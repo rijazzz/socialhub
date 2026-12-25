@@ -128,7 +128,8 @@ function content(c) {
   const inp = c.inputTranscription?.text, out = c.outputTranscription?.text;
   if (inp) { const l = current(); l.o += inp; l.el.a.textContent = l.o.trim(); }
   if (out) { const l = current(); l.t += out; l.lang = lang; l.el.b.textContent = l.t.trim(); }
-  if (inp || out) { lastText = Date.now(); status('Listening'); down(); save(); }
+  if (inp || out) { lastText = Date.now(); status(place.lost && reading ? 'Not in the official text now. Tap Back to live.' : 'Listening'); down(); save(); }
+  if (inp) followText(inp);
   for (const p of c.modelTurn?.parts || []) if (p.inlineData?.data && voice) play(p.inlineData.data);
 }
 function play(data) {
@@ -181,7 +182,7 @@ async function start() {
     status(e.name === 'NotAllowedError' ? 'Microphone not allowed. In iPhone Settings, Apps, Safari, Microphone, choose Allow.' : `Could not start the microphone (${e.name})`); return;
   }
   if (!running) return closeMic();
-  session = { id: new Date().toISOString(), lines: [] }; line = null; pending = []; retries = 0; tried = 0; stick = true; startedAt = lastLoud = lastText = Date.now(); $('feed').replaceChildren(); wake(); connect();
+  session = { id: new Date().toISOString(), lines: [] }; line = null; pending = []; retries = 0; tried = 0; stick = true; startedAt = lastLoud = lastText = Date.now(); $('feed').replaceChildren(); followed = null; place = { part: -1, lost: false }; label(); loadBook(); wake(); connect();
 }
 function stop() {
   running = false; clearTimeout(retryTimer); wanted++; closeMic(); hush(); ready = false; const old = ws; ws = null; try { old?.close(); } catch {}
@@ -217,7 +218,21 @@ $('invite').onclick = async () => {
 $('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (!running) openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; };
 
 // ---------- Friday khutbah text: the full text is given only to the logged-in owner, everyone else gets the summary. Listening goes on meanwhile.
-let book = null;
+let book = null, follow = null, followed = null, place = { part: -1, lost: false }, touchedAt = 0;
+// While today's official text is loaded, mark the part the imam is reading, so the checked translation can be read instead of the live one.
+function followText(heard) {
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (!book?.parts || book.date !== today) return;
+  if (followed !== book.date) { follow = khutbahFollower(book.parts.map((x) => x.ar)); followed = book.date; }
+  const was = place.part; place = follow.hear(heard);
+  if (place.part >= 0 && place.part !== was) { markPart(); label(); }
+}
+function markPart() {
+  const all = $('book').querySelectorAll('.p'); all.forEach((d, i) => d.classList.toggle('now', i === place.part));
+  if (reading && all[place.part] && Date.now() - touchedAt > 8000) all[place.part].scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+for (const t of ['touchmove', 'wheel']) addEventListener(t, () => { touchedAt = Date.now(); }, { passive: true });
+const label = () => { $('khutbah').textContent = reading ? 'Back to live' : place.part >= 0 ? 'Follow khutbah' : 'Khutbah text'; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; e.dir = 'auto'; return e; };
 function drawBook() {
   const B = $('book'), ml = lang === 'ml';
@@ -233,6 +248,7 @@ function drawBook() {
   const day = new Date(`${book.date}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   B.replaceChildren(el('h2', '', (ml && book.title_ml) || book.title_en), el('p', 'note', `${day}. ${book.source}${ml ? ' Malayalam translated by Claude.' : ''}`),
     ...book.parts.map((x) => { const d = el('div', 'p', ''); d.append(el('p', 'o', x.ar), el('p', 't', (ml && x.ml) || x.en)); return d; }), official);
+  markPart();
 }
 async function loadBook() {
   try {
@@ -250,8 +266,8 @@ async function loadBook() {
 $('khutbah').onclick = () => {
   const y = scrollY; reading = !reading;
   document.body.classList.toggle('reading', reading); $('book').hidden = !reading;
-  $('khutbah').setAttribute('aria-pressed', reading); $('khutbah').textContent = reading ? 'Back to live' : 'Khutbah text';
-  if (reading) { drawBook(); scrollTo(0, bookAt); loadBook(); } else { bookAt = y; scrollTo(0, stick ? document.documentElement.scrollHeight : 0); }
+  $('khutbah').setAttribute('aria-pressed', reading); label();
+  if (reading) { drawBook(); scrollTo(0, bookAt); touchedAt = 0; markPart(); loadBook(); } else { bookAt = y; scrollTo(0, stick ? document.documentElement.scrollHeight : 0); }
 };
 $('chkey').onclick = () => { $('setup').hidden = false; scrollTo(0, 0); };
 $('savekey').onclick = async () => {
