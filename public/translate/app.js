@@ -216,13 +216,19 @@ $('invite').onclick = async () => {
 };
 $('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (!running) openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; };
 
-// ---------- Friday khutbah text: stored on the server, given only to the logged-in owner. Listening goes on meanwhile.
+// ---------- Friday khutbah text: the full text is given only to the logged-in owner, everyone else gets the summary. Listening goes on meanwhile.
 let book = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; e.dir = 'auto'; return e; };
 function drawBook() {
   const B = $('book'), ml = lang === 'ml';
   const link = el('a', '', 'Official khutbah archive (UAE Awqaf)'); link.href = 'https://www.awqaf.gov.ae/khutba-archive'; link.target = '_blank'; link.rel = 'noreferrer';
   const official = el('p', '', ''); official.append(link);
+  if (book?.summary && !book.parts) {
+    const when = new Date(`${book.date}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    B.replaceChildren(el('h2', '', (ml && book.title_ml) || book.title_en), el('p', 'note', `${when}. Main points in short, written by Claude. This is not the official text.`),
+      ...book.summary.map((x) => { const d = el('div', 'p', ''); d.append(el('p', 't', (ml && x.ml) || x.en)); return d; }), official);
+    return;
+  }
   if (!book?.parts) { B.replaceChildren(el('h2', '', 'Khutbah text'), el('p', 'note', book?.message || 'Loading…'), official); return; }
   const day = new Date(`${book.date}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   B.replaceChildren(el('h2', '', (ml && book.title_ml) || book.title_en), el('p', 'note', `${day}. ${book.source}${ml ? ' Malayalam translated by Claude.' : ''}`),
@@ -231,7 +237,11 @@ function drawBook() {
 async function loadBook() {
   try {
     const r = await fetch('/api/khutbah', { cache: 'no-store' });
-    if (r.status === 401) book = { message: 'The official text is on the UAE Awqaf website. If this is your own SocialHub, log in there first to see the saved text here.' };
+    if (r.status === 401) {
+      const s = await fetch('khutbah.json', { cache: 'no-store' });
+      if (!s.ok) throw new Error(s.status);
+      book = (await s.json()) || { message: 'The official text is on the UAE Awqaf website. If this is your own SocialHub, log in there first to see the saved text here.' };
+    }
     else if (!r.ok) throw new Error(r.status);
     else book = (await r.json()) || { message: 'No khutbah is saved yet.' };
   } catch { if (!book?.parts) book = { message: 'Could not load the text. Check the internet and try again.' }; }

@@ -253,14 +253,16 @@ function buildServer() {
 
   server.registerTool('save_khutbah', {
     title: 'Save a Friday khutbah text',
-    description: 'Save the khutbah text shown under "Khutbah text" in the Live Translator page (visible only to the logged-in owner). ' +
+    description: 'Save the khutbah text shown under "Khutbah text" in the Live Translator page (the parts are visible only to the logged-in owner, the summary to everyone). ' +
       'Replaces the text for that date, or adds parts to the end when append is true, so a long text can be sent in pieces.',
     inputSchema: {
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Friday date, YYYY-MM-DD'),
       title_en: z.string().max(300).default(''),
       title_ml: z.string().max(300).default(''),
       source: z.string().max(500).default('').describe('Where the text comes from'),
-      parts: z.array(z.object({ ar: z.string().default(''), en: z.string().default(''), ml: z.string().default('') })).min(1).max(200),
+      parts: z.array(z.object({ ar: z.string().default(''), en: z.string().default(''), ml: z.string().default('') })).max(200).default([]),
+      summary: z.array(z.object({ en: z.string().max(600), ml: z.string().max(900) })).max(12).optional()
+        .describe('Main points in your own words, shown publicly. Never copy the official text here. With append and no parts, only the summary changes.'),
       append: z.boolean().default(false),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },

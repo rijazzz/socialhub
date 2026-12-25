@@ -70,6 +70,7 @@ app.use('/icons', express.static(`${config.publicDir}/icons`, { maxAge: '7d' }))
 app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (req, res) => res.sendFile(`${config.publicDir}/icons/apple-touch-icon.png`));
 
 // Live Translator is public so it can be shared: static files only, each visitor uses their own Google key.
+app.get('/translate/khutbah.json', (req, res) => res.set('Cache-Control', 'no-store').json(khutbah.publicSummary()));
 app.use('/translate', express.static(`${config.publicDir}/translate`));
 
 // Everything below requires login
