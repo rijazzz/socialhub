@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Live Translator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Listens to Arabic, Hindi and many other languages and shows them live in English or Malayalam.">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Live Translator"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -24,7 +25,7 @@ main{max-width:760px;margin:auto;padding:0 16px}
 .p{padding:10px 0}.o{font-family:"Anek Latin",Amiri,sans-serif;font-size:calc(var(--fs)*.72);line-height:1.6;color:var(--dim);margin:0 0 2px}
 .t{font-size:var(--fs);line-height:1.5;margin:0;overflow-wrap:break-word}.noo .p .o{display:none}
 input[type=password]{width:100%;font:16px monospace;background:#231516;color:var(--ink);border:1px solid #6d4a48;border-radius:10px;padding:12px;min-height:48px}
-ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
+summary{cursor:pointer;padding:10px 0;color:var(--hot)}ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
 .item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;align-items:center}
 footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 footer>div{max-width:760px;margin:auto}
@@ -38,13 +39,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
 <label for="size">Text size</label><input id="size" type="range" min="16" max="42" value="24"></div></header>
 <main>
-<section id="setup" hidden><h2>Connect Google, one time only</h2>
-<ol><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> and sign in with your Google account.</li><li>Tap <b>Create API key</b>, then copy it. Do not add a payment card.</li><li>Paste it here and tap Save.</li></ol>
-<label for="key">Google API key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-<p class="row"><button id="savekey">Save</button><span id="keymsg" class="note"></span></p>
-<p class="note">The key stays on this phone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
+<section id="setup" hidden><h2>Get your free Google key</h2>
+<p class="note">You do this one time only. It takes a few minutes and needs a Google account. No payment card.</p>
+<ol lang="en">
+<li>Tap <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Open Google AI Studio</a> and sign in with your Google account.</li>
+<li>First time there? Tap <b>Get started</b>, then <b>Skip</b>.</li>
+<li>Google shows its terms. The first box says you are 18 or older and use it as a developer for work or business. Tick it only if that is true for you. Leave the second box empty, it is for marketing emails. Tap <b>Continue</b>.</li>
+<li>Google makes a free key for you. Tap the key in the list, then tap <b>Copy</b>. If the list is empty, tap <b>Create API key</b> first.</li>
+<li>Come back to this page, paste the key below and tap <b>Save</b>.</li>
+</ol>
+<details><summary>മലയാളത്തിൽ വായിക്കുക</summary><ol lang="ml">
+<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> തുറന്ന് നിങ്ങളുടെ Google അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യുക.</li>
+<li>ആദ്യമായാണ് തുറക്കുന്നതെങ്കിൽ <b>Get started</b>, പിന്നെ <b>Skip</b> അമർത്തുക.</li>
+<li>Google നിബന്ധനകൾ കാണിക്കും. നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടെന്നും ജോലിക്കോ ബിസിനസ്സിനോ വേണ്ടി ഡെവലപ്പറായി ഉപയോഗിക്കുന്നുവെന്നുമാണ് ആദ്യത്തെ കോളം. അത് ശരിയാണെങ്കിൽ മാത്രം ടിക്ക് ചെയ്യുക. രണ്ടാമത്തേത് പരസ്യ ഇമെയിലുകൾക്കാണ്, അത് ഒഴിവാക്കാം. <b>Continue</b> അമർത്തുക.</li>
+<li>Google സൗജന്യ കീ ഉണ്ടാക്കിത്തരും. ലിസ്റ്റിലെ കീയിൽ തൊട്ട് <b>Copy</b> അമർത്തുക. ലിസ്റ്റിൽ ഒന്നുമില്ലെങ്കിൽ ആദ്യം <b>Create API key</b> അമർത്തുക.</li>
+<li>ഈ പേജിലേക്ക് തിരിച്ചുവന്ന് താഴെ കീ പേസ്റ്റ് ചെയ്ത് <b>Save</b> അമർത്തുക.</li>
+</ol></details>
+<p><label for="key">Paste your Google key here</label></p><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="row"><button id="savekey">Save</button><span id="keymsg" class="note" role="status"></span></p>
+<p class="note">Your key is saved only in this browser. The person who sent you this link cannot see it. Never send your key to anyone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
 <section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically.</p><div id="feed" aria-live="polite"></div></section>
-<section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
+<section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share text</button><button id="invite">Share app</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
 <details><summary class="note">Technical details</summary><pre id="log"></pre></details></section>
 </main>
 <footer><div><div id="status" role="status">Ready</div><div id="meter" aria-hidden="true"><i></i></div><button id="go">Start listening</button></div></footer>

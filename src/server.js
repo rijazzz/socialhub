@@ -68,6 +68,9 @@ app.get('/sw.js', (req, res) => res.type('application/javascript').sendFile(`${c
 app.use('/icons', express.static(`${config.publicDir}/icons`, { maxAge: '7d' }));
 app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (req, res) => res.sendFile(`${config.publicDir}/icons/apple-touch-icon.png`));
 
+// Live Translator is public so it can be shared: static files only, each visitor uses their own Google key.
+app.use('/translate', express.static(`${config.publicDir}/translate`));
+
 // Everything below requires login
 app.use((req, res, next) => {
   if (req.session?.auth) return next();

@@ -196,6 +196,11 @@ $('size').oninput = (e) => setSize(e.target.value); setSize(store.get('size', 24
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(asText()); status('Copied'); } catch { status('Could not copy'); } };
 if (!navigator.share) $('share').hidden = true;
 $('share').onclick = () => navigator.share({ title: 'Live Translator', text: asText() }).catch(() => {});
+$('invite').onclick = async () => {
+  const url = location.origin + location.pathname;
+  if (navigator.share) return navigator.share({ title: 'Live Translator', url }).catch(() => {});
+  try { await navigator.clipboard.writeText(url); status('Link copied'); } catch { status(url); }
+};
 $('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (!running) openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; };
 $('chkey').onclick = () => { $('setup').hidden = false; scrollTo(0, 0); };
 $('savekey').onclick = async () => {
