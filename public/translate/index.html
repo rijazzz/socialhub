@@ -1,43 +1,44 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Live Translator</title>
+<title>R³F³ Translator</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Listens to Arabic, Hindi and many other languages and translates them live into English, Malayalam and more.">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Live Translator"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#5f1522"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="R³F³ Translator"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#241163"><link rel="apple-touch-icon" href="icon-r3f3.png"><link rel="icon" href="icon-r3f3.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Anek+Latin:wght@400;600;700&family=Anek+Malayalam:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#130c0d;--rug:#5f1522;--deep:#3b0d16;--ink:#f6ecdf;--dim:#c9b3a6;--hot:#f2b8a0;--fs:24px;--safe:max(0px,env(safe-area-inset-bottom) - 14px)}
+@font-face{font-family:Title;src:url(title.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:dark;--bg:#0e0a1c;--rug:#241163;--deep:#3d2690;--dark:#1b0c4d;--ink:#f6f3ff;--dim:#bfb7de;--hot:#ff8abb;--fs:24px;--safe:max(0px,env(safe-area-inset-bottom) - 14px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin","Anek Malayalam",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + var(--safe))}
 body.note-up{padding-bottom:calc(134px + var(--safe))}
 header{background:var(--rug);padding:calc(6px + env(safe-area-inset-top)) 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:20px;line-height:1.1;margin:0}h2{font-size:22px;line-height:1.2;margin:18px 0 6px}
+h1{font:700 19px/1.1 Title,Verdana,sans-serif;margin:0}.y{color:#f5e04f}.g{color:#5fd3b4}.n{color:#f0984a}h2{font-size:22px;line-height:1.2;margin:18px 0 6px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button,.btn{font:600 16px "Anek Latin","Anek Malayalam",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 .btn{display:inline-flex;align-items:center;text-decoration:none}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
-select{font:600 16px "Anek Latin",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;height:44px;padding:0 10px;max-width:100%}select.on{background:var(--ink);color:var(--deep)}
+button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
+select{font:600 16px "Anek Latin",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;height:44px;padding:0 10px;max-width:100%}select.on{background:var(--ink);color:var(--dark)}
 input[type=range]{flex:1 1 110px;accent-color:var(--hot);height:44px}
 main{max-width:760px;margin:auto;padding:0 16px}
 .note{color:var(--dim);margin:6px 0 12px}
 .p{padding:10px 0}.o{font-family:"Anek Latin",Amiri,sans-serif;font-size:calc(var(--fs)*.72);line-height:1.6;color:var(--dim);margin:0 0 2px}
 .t{font-size:var(--fs);line-height:1.5;margin:0;overflow-wrap:break-word}.noo .p .o{display:none}
-input[type=password]{width:100%;font:16px monospace;background:#231516;color:var(--ink);border:1px solid #6d4a48;border-radius:10px;padding:12px;min-height:48px}
+input[type=password]{width:100%;font:16px monospace;background:#191231;color:var(--ink);border:1px solid #6a58ad;border-radius:10px;padding:12px;min-height:48px}
 summary{cursor:pointer;padding:10px 0;color:var(--hot)}ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
 .item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;align-items:center}
 footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:8px 16px calc(8px + var(--safe))}
 #bar{max-width:760px;margin:auto;display:flex;gap:8px}#bar button{min-height:46px;padding:0 12px;line-height:1.15}
-#go{flex:1;background:var(--ink);color:var(--deep)}#go.on{background:var(--hot)}
+#go{flex:1;background:var(--ink);color:var(--dark)}#go.on{background:var(--hot)}
 #meter{position:absolute;inset:0 0 auto;height:3px;overflow:hidden}#meter i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:var(--hot)}
 #tips{position:absolute;inset:auto 16px calc(100% + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#status{background:var(--ink);color:var(--deep);font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere}
+#status{background:var(--ink);color:var(--dark);font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere}
 #status.quiet{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 #latest{pointer-events:auto;box-shadow:0 0 0 2px var(--bg)}
-dialog{color:var(--ink);background:#231516;border:0;width:100%;max-width:760px;max-height:85vh;max-height:85dvh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog{color:var(--ink);background:#191231;border:0;width:100%;max-width:760px;max-height:85vh;max-height:85dvh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#0009}dialog h2{margin:0}dialog h3{font-size:15px;line-height:1.3;color:var(--dim);margin:18px 0 8px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid select{width:100%;grid-column:1/-1}
@@ -46,7 +47,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 .reading #live,.reading #setup{display:none}
 [hidden]{display:none!important}
 </style></head><body>
-<header><h1>Live Translator</h1><button id="to" aria-haspopup="dialog">മലയാളം</button></header>
+<header><h1 aria-label="R³F³ Translator"><span aria-hidden="true"><b class="y">R</b><b class="g">³</b>F<b class="n">³</b> Translator</span></h1><button id="to" aria-haspopup="dialog">മലയാളം</button></header>
 <main>
 <section id="setup" hidden><h2>Get your free Google key</h2>
 <p class="note">You do this one time only. It takes a few minutes and needs a Google account. No payment card.</p>

@@ -1,4 +1,4 @@
-// Live Translator: streams the microphone to Gemini Live Translate and shows (and can speak) the translation.
+// R³F³ Translator: streams the microphone to Gemini Live Translate and shows (and can speak) the translation.
 (() => {
 const $ = (i) => document.getElementById(i);
 const store = {
@@ -220,11 +220,11 @@ const setSize = (v) => { document.documentElement.style.setProperty('--fs', `${v
 $('size').oninput = (e) => setSize(e.target.value); setSize(store.get('size', 24));
 $('copy').onclick = async () => { closeSheet(); try { await navigator.clipboard.writeText(asText()); status('Copied'); } catch { status('Could not copy'); } };
 if (!navigator.share) $('share').hidden = true;
-$('share').onclick = () => navigator.share({ title: 'Live Translator', text: asText() }).catch(() => {});
+$('share').onclick = () => navigator.share({ title: 'R³F³ Translator', text: asText() }).catch(() => {});
 $('invite').onclick = async () => {
   closeSheet();
   const url = location.origin + location.pathname;
-  if (navigator.share) return navigator.share({ title: 'Live Translator', url }).catch(() => {});
+  if (navigator.share) return navigator.share({ title: 'R³F³ Translator', url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); status('Link copied'); } catch { status(url); }
 };
 $('saved').onclick = () => { const L = $('list'); L.hidden = !L.hidden; $('saved').setAttribute('aria-expanded', !L.hidden); const all = store.get('sessions', []); L.replaceChildren(...all.map((s) => { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('span'); b.className = 'item'; x.textContent = (s.lines[0].t || s.lines[0].o).slice(0, 40); y.textContent = new Date(s.id).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); b.append(x, y); b.onclick = () => { if (running) { closeSheet(); status('Tap Stop first, then open a saved one.'); } else openSession(s); }; return b; })); if (!all.length) L.textContent = 'Nothing saved yet.'; L.style.marginTop = '10px'; L.scrollIntoView({ block: 'nearest' }); };
