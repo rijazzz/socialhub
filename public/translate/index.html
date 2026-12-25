@@ -77,8 +77,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <dialog id="sheet" aria-labelledby="sheett"><div class="top"><h2 id="sheett">Options</h2><button id="done">Done</button></div>
 <h3>Translate into</h3><div class="grid"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select></div>
 <h3><label for="size">Text size</label></h3><div class="row"><span aria-hidden="true">A</span><input id="size" type="range" min="16" max="42" value="24"><span aria-hidden="true" style="font-size:26px">A</span></div>
-<h3>While listening</h3><div class="grid"><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Show original</button></div>
-<h3>This translation</h3><div class="grid"><button id="copy">Copy text</button><button id="share">Share text</button></div>
+<h3>While listening</h3><div class="grid"><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Show original</button><button id="fix" aria-pressed="true">Auto-correct</button><button id="noise" aria-pressed="false">Noise filter</button></div>
+<p class="note">Auto-correct checks each finished paragraph again and fixes words that were misheard. Noise filter is for someone talking close to the phone in a noisy place. Keep it off in a mosque or hall.</p>
+<h3>This translation</h3><div class="grid"><button id="copy">Copy text</button><button id="share">Share text</button><button id="fixall">Correct mistakes</button></div>
 <h3>App</h3><div class="grid"><button id="saved" aria-expanded="false">Saved</button><button id="invite">Share app</button><button id="chkey">Change key</button></div><div id="list" hidden></div>
 <details><summary class="note">Technical details</summary><pre id="log"></pre></details></dialog>
 <script src="follow.js"></script>
