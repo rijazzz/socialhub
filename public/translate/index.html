@@ -38,7 +38,7 @@ footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:8px 16px calc
 #tips{position:absolute;inset:auto 16px calc(100% + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #status{background:var(--ink);color:var(--dark);font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere}
 #status.quiet{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
-#latest{pointer-events:auto;box-shadow:0 0 0 2px var(--bg)}
+#latest{pointer-events:auto;align-self:flex-end;width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;box-shadow:0 0 0 2px var(--bg)}
 dialog{color:var(--ink);background:#191231;border:0;width:100%;max-width:760px;max-height:85vh;max-height:85dvh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#0009}dialog h2{margin:0}dialog h3{font-size:15px;line-height:1.3;color:var(--dim);margin:18px 0 8px}
 .top{display:flex;justify-content:space-between;align-items:center}
@@ -73,7 +73,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
 <section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically. To read in another language, tap the language button at the top.</p><div id="feed" aria-live="polite"></div></section>
 </main>
 <footer><div id="meter" aria-hidden="true"><i></i></div>
-<div id="tips"><button id="latest" hidden>Latest ↓</button><div id="status" class="quiet" role="status">Ready</div></div>
+<div id="tips"><button id="latest" aria-label="Go to the latest line" hidden>↓</button><div id="status" class="quiet" role="status">Ready</div></div>
 <div id="bar"><button id="options" aria-haspopup="dialog">Options</button><button id="khutbah" aria-pressed="false">Khutbah</button><button id="go">Start listening</button></div></footer>
 <dialog id="sheet" aria-labelledby="sheett"><div class="top"><h2 id="sheett">Options</h2><button id="done">Done</button></div>
 <h3>Translate into</h3><div class="grid"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><select id="other" aria-label="Translate into another language"><option value="">More languages</option></select></div>
