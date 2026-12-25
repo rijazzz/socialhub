@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Live Translator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Live Translator"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#5f1522"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Anek+Latin:wght@400;600;700&family=Anek+Malayalam:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#130c0d;--rug:#5f1522;--deep:#3b0d16;--ink:#f6ecdf;--dim:#c9b3a6;--hot:#f2b8a0;--fs:24px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin","Anek Malayalam",system-ui,sans-serif;overflow-x:clip;padding-bottom:170px}
+header{background:var(--rug);padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
+h1{font-size:24px;line-height:1.1;margin:0 0 12px}h2{font-size:22px;line-height:1.2;margin:18px 0 6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.btn{font:600 16px "Anek Latin","Anek Malayalam",sans-serif;color:var(--ink);background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+input[type=range]{flex:1 1 110px;accent-color:var(--hot);height:44px}
+main{max-width:760px;margin:auto;padding:0 16px}
+.note{color:var(--dim);margin:6px 0 12px}
+.p{padding:10px 0}.o{font-family:"Anek Latin",Amiri,sans-serif;font-size:calc(var(--fs)*.72);line-height:1.6;color:var(--dim);margin:0 0 2px}
+.t{font-size:var(--fs);line-height:1.5;margin:0;overflow-wrap:break-word}.noo .p .o{display:none}
+input[type=password]{width:100%;font:16px monospace;background:#231516;color:var(--ink);border:1px solid #6d4a48;border-radius:10px;padding:12px;min-height:48px}
+ol{padding-left:22px}li{margin:6px 0}a{color:var(--hot)}
+.item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;align-items:center}
+footer{position:fixed;inset:auto 0 0;background:var(--rug);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+footer>div{max-width:760px;margin:auto}
+#status{font-size:15px;min-height:22px;overflow-wrap:break-word}
+#meter{height:6px;border-radius:3px;background:var(--deep);margin:6px 0 10px;overflow:hidden}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--hot)}
+#go{width:100%;min-height:56px;font-size:20px;background:var(--ink);color:var(--deep)}#go.on{background:var(--hot)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Live Translator</h1>
+<div class="row"><button id="ml" aria-pressed="true">മലയാളം</button><button id="en" aria-pressed="false">English</button><button id="voice" aria-pressed="false">Voice off</button><button id="orig" aria-pressed="true">Original</button>
+<label for="size">Text size</label><input id="size" type="range" min="16" max="42" value="24"></div></header>
+<main>
+<section id="setup" hidden><h2>Connect Google, one time only</h2>
+<ol><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> and sign in with your Google account.</li><li>Tap <b>Create API key</b>, then copy it. Do not add a payment card.</li><li>Paste it here and tap Save.</li></ol>
+<label for="key">Google API key</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="row"><button id="savekey">Save</button><span id="keymsg" class="note"></span></p>
+<p class="note">The key stays on this phone. On the free plan, Google may use what the microphone hears to improve its products, so avoid private conversations.</p></section>
+<section id="live"><p class="note" id="hint">Tap Start listening. Arabic, Hindi and other languages are recognised automatically.</p><div id="feed" aria-live="polite"></div></section>
+<section id="more"><p class="row" id="tools"><button id="copy">Copy text</button><button id="share">Share</button><button id="saved">Saved</button><button id="chkey">Change key</button></p><div id="list" hidden></div>
+<details><summary class="note">Technical details</summary><pre id="log"></pre></details></section>
+</main>
+<footer><div><div id="status" role="status">Ready</div><div id="meter" aria-hidden="true"><i></i></div><button id="go">Start listening</button></div></footer>
+<script src="app.js"></script></body></html>
